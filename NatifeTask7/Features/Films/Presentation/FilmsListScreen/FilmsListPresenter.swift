@@ -92,7 +92,13 @@ extension FilmsListPresenter: FilmsListPresenterProtocol {
     
     func didSelectFilm(_ id: Int) {
         guard let film = allFilms.first(where: { $0.id == id }) else { return }
-        router.openFilmDetail(id, title: film.title)
+        Task {
+            guard await dataRepository.isConnected else {
+                await handle(NetworkError.noInternet)
+                return
+            }
+            router.openFilmDetail(id, title: film.title)
+        }
     }
 }
 

@@ -10,4 +10,5 @@ protocol FilmsDataRepositoryProtocol {
     func fetchGenres() async throws -> [GenresInfo]
     func fetchFilm(by id: Int) async throws -> FilmDetailInfo
     func fetchTrailer(by id: Int) async throws -> TrailerInfo?
+    var isConnected: Bool { get async }
 }

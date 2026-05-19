@@ -92,7 +92,10 @@ final class FilmsListCell: UICollectionViewCell {
 
 extension FilmsListCell {
     func render(with viewState: FilmsListViewState.Item) {
-        imageView.kf.setImage(with: viewState.poster)
+        imageView.kf.setImage(
+            with: viewState.poster,
+            placeholder: UIImage(resource: .cellImagePlaceholder)
+        )
         titleLabel.text = viewState.title
         genresLabel.text = viewState.genre
         ratingLabel.text = viewState.rating
