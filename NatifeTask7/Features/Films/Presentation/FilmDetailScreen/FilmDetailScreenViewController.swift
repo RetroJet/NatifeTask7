@@ -108,7 +108,7 @@ final class FilmDetailViewController: BaseViewController<FilmDetailPresenterProt
         super.viewDidLoad()
         setupView()
         setupLayout()
-        presenter.viewDidLoad()
+        presenter.perform(with: .onLoad)
     }
 }
 
@@ -228,12 +228,6 @@ private extension FilmDetailViewController {
         descriptionLabel.text = content.description
     }
     
-    func showError(_ message: String) {
-        let alert = UIAlertController(title: CommonTextError.error, message: message, preferredStyle: .alert)
-        alert.addAction(UIAlertAction(title: CommonText.ok, style: .default))
-        present(alert, animated: true)
-    }
-    
     func setupGestures() {
         let tap = UITapGestureRecognizer(target: self, action: #selector(posterTapped))
         imageView.addGestureRecognizer(tap)
@@ -241,12 +235,12 @@ private extension FilmDetailViewController {
     
     @objc
     func posterTapped() {
-        presenter.didTapPoster()
+        presenter.perform(with: .onTapPoster)
     }
     
     @objc
     func trailerButtonTapped() {
-        presenter.didTapTrailer()
+        presenter.perform(with: .onTapTrailer)
     }
     
     enum Constant {

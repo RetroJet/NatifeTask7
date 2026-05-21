@@ -7,16 +7,21 @@
 
 import Foundation
 
+enum FilmDetailPresenterAction {
+    case onLoad
+    case onTapTrailer
+    case onTapPoster
+}
+
 protocol FilmDetailPresenterProtocol: AnyObject {
-    func viewDidLoad()
-    func didTapTrailer()
-    func didTapPoster()
+    func perform(with action: FilmDetailPresenterAction)
 }
 
 final class FilmDetailPresenter {
     
     // MARK: - Properties
     
+    private var loadTask: Task<Void, Never>?
     private var poster: URL?
     private var trailerKey: String?
     private let filmId: Int
@@ -49,18 +54,18 @@ final class FilmDetailPresenter {
 // MARK: - FilmDetailPresenterProtocol
 
 extension FilmDetailPresenter: FilmDetailPresenterProtocol {
-    func viewDidLoad() {
-        viewController?.render(FilmDetailViewState(title: initialTitle, kind: .loading))
-        Task { await loadDetail() }
-    }
-    
-    func didTapTrailer() {
-        guard let key = trailerKey else { return }
-        router.openTrailer(key)
-    }
-    
-    func didTapPoster() {
-        router.openPoster(poster)
+    func perform(with action: FilmDetailPresenterAction) {
+        switch action {
+        case .onLoad:
+            loadTask?.cancel()
+            viewController?.render(viewStateFactory.makeLoading(title: initialTitle))
+            loadTask = Task { await loadDetail() }
+        case .onTapTrailer:
+            guard let key = trailerKey else { return }
+            router.openTrailer(key)
+        case .onTapPoster:
+            router.openPoster(poster)
+        }
     }
 }
 
@@ -76,20 +81,21 @@ private extension FilmDetailPresenter {
             async let detail = dataRepository.fetchFilm(by: filmId)
             async let trailer = dataRepository.fetchTrailer(by: filmId)
             
-            let resolvedTrailer = try await trailer
+            let resolvedTrailer = try? await trailer
             trailerKey = resolvedTrailer?.key
             let state = makeState(film: try await detail, trailer: resolvedTrailer)
             poster = state.poster
             
             await MainActor.run {
-                viewController?.render(FilmDetailViewState(title: initialTitle, kind: .content(state)))
+                viewController?.render(viewStateFactory.makeContent(title: initialTitle, item: state))
             }
-            
         } catch {
             print("\(Constant.ErrorText.fetchFilm): \(error)")
-            if case NetworkError.noInternet = error {
-                await MainActor.run {
-                    viewController?.render(FilmDetailViewState(title: initialTitle, kind: .error(error.localizedDescription)))
+            await MainActor.run {
+                if case NetworkError.noInternet = error {
+                    viewController?.render(viewStateFactory.makeError(title: initialTitle, message: error.localizedDescription))
+                } else {
+                    viewController?.render(viewStateFactory.makeError(title: initialTitle, message: CommonText.errorMessage))
                 }
             }
         }

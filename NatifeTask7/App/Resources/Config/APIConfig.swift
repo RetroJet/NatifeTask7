@@ -14,7 +14,8 @@ enum APIConfig {
         guard
             let path = Bundle.main.path(forResource: "Environment", ofType: "plist"),
             let dict = NSDictionary(contentsOfFile: path),
-            let key = dict[Constant.API.key] as? String
+            let key = dict[Constant.API.key] as? String,
+            !key.isEmpty
         else {
             fatalError(Constant.ErrorText.wrongKey)
         }

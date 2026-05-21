@@ -12,6 +12,8 @@ enum NetworkError: LocalizedError {
     case invalidURL
     case requestFailed(statusCode: Int)
     case noInternet
+    case decodingError
+    case timeout
     
     var errorDescription: String? {
         switch self {
@@ -21,6 +23,10 @@ enum NetworkError: LocalizedError {
             return "\(Constant.TextError.requestFailed): \(statusCode)"
         case .noInternet:
             return Constant.TextError.internetError
+        case .decodingError:
+            return Constant.TextError.decodingError
+        case .timeout:
+            return Constant.TextError.timeout
         }
     }
 }
@@ -51,9 +57,18 @@ nonisolated final class NetworkService: NetworkServiceProtocol {
         case .success(let value):
             return value
         case .failure(let error):
-            if let urlError = error.underlyingError as? URLError,
-               urlError.code == .notConnectedToInternet {
-                throw NetworkError.noInternet
+            if let urlError = error.underlyingError as? URLError {
+                switch urlError.code {
+                case .notConnectedToInternet:
+                    throw NetworkError.noInternet
+                case .timedOut:
+                    throw NetworkError.timeout
+                default:
+                    break
+                }
+            }
+            if error.isResponseSerializationError {
+                throw NetworkError.decodingError
             }
             throw NetworkError.requestFailed(statusCode: error.responseCode ?? 0)
         }
@@ -66,6 +81,8 @@ private extension NetworkError {
             static let requestFailed = "Server error"
             static let invalidURL = "Invalid base URL"
             static let internetError = String(localized: "common_internet_error")
+            static let decodingError = "Failed to decode response"
+            static let timeout = "Request timed out"
         }
     }
 }

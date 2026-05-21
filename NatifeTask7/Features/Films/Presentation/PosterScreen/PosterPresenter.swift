@@ -7,10 +7,13 @@
 
 import Foundation
 
+enum PosterPresenterAction {
+    case onLoad
+    case onDismiss
+}
+
 protocol PosterPresenterProtocol: AnyObject {
-    func viewDidLoad()
-    func didSwipeDown()
-    func didTapClose()
+    func perform(with action: PosterPresenterAction)
 }
 
 final class PosterPresenter {
@@ -40,16 +43,13 @@ final class PosterPresenter {
 // MARK: - PosterPresenterProtocol
 
 extension PosterPresenter: PosterPresenterProtocol {
-    func viewDidLoad() {
-        let viewState = viewStateFactory.make(poster: poster)
-        viewController?.render(viewState)
-    }
-    
-    func didSwipeDown() {
-        router.dismiss()
-    }
-    
-    func didTapClose() {
-        router.dismiss()
+    func perform(with action: PosterPresenterAction) {
+        switch action {
+        case .onLoad:
+            let viewState = viewStateFactory.make(poster: poster)
+            viewController?.render(viewState)
+        case .onDismiss:
+            router.dismiss()
+        }
     }
 }

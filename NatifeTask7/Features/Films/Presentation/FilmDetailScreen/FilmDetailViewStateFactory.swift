@@ -14,6 +14,9 @@ struct FilmDetailViewStateFactoryInput {
 
 protocol FilmDetailViewStateFactoryProtocol {
     func make(_ input: FilmDetailViewStateFactoryInput) -> FilmDetailViewState.Item
+    func makeLoading(title: String) -> FilmDetailViewState
+    func makeContent(title: String, item: FilmDetailViewState.Item) -> FilmDetailViewState
+    func makeError(title: String, message: String) -> FilmDetailViewState
 }
 
 struct FilmDetailViewStateFactory: FilmDetailViewStateFactoryProtocol {
@@ -33,6 +36,18 @@ struct FilmDetailViewStateFactory: FilmDetailViewStateFactoryProtocol {
         )
         
         return item
+    }
+    
+    func makeLoading(title: String) -> FilmDetailViewState {
+        FilmDetailViewState(title: title, kind: .loading)
+    }
+    
+    func makeContent(title: String, item: FilmDetailViewState.Item) -> FilmDetailViewState {
+        FilmDetailViewState(title: title, kind: .content(item))
+    }
+    
+    func makeError(title: String, message: String) -> FilmDetailViewState {
+        FilmDetailViewState(title: title, kind: .error(message))
     }
 }
 
