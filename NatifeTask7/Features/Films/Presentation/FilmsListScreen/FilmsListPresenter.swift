@@ -19,14 +19,18 @@ enum SortOption: String, CaseIterable {
     }
 }
 
+enum FilmsListPresenterAction {
+    case onLoad
+    case onScrollNearEnd
+    case onPullToRefresh
+    case onFilmSelect(Int)
+    case onSortSelect(SortOption)
+    case onSearchTextChange(String)
+}
+
 protocol FilmsListPresenterProtocol: AnyObject {
     var currentSort: SortOption { get }
-    func viewDidLoad()
-    func didScrollNearEnd()
-    func didPullToRefresh() async
-    func didChangeSearchText(_ text: String)
-    func didSelectSort(_ option: SortOption)
-    func didSelectFilm(_ id: Int)
+    func perform(with action: FilmsListPresenterAction)
 }
 
 final class FilmsListPresenter {
@@ -66,38 +70,24 @@ final class FilmsListPresenter {
 // MARK: - FilmsListPresenterProtocol
 
 extension FilmsListPresenter: FilmsListPresenterProtocol {
-    func viewDidLoad() {
-        loadTask?.cancel()
-        loadTask = Task { await loadInitial() }
-    }
-    
-    func didScrollNearEnd() {
-        Task { await loadNextPage() }
-    }
-    
-    func didPullToRefresh() async {
-        loadTask?.cancel()
-        loadTask = Task { await loadInitial(showLoader: false) }
-    }
-    
-    func didChangeSearchText(_ text: String) {
-        searchTask?.cancel()
-        searchTask = Task { await search(text) }
-    }
-    
-    func didSelectSort(_ option: SortOption) {
-        currentSort = option
-        Task { await render() }
-    }
-    
-    func didSelectFilm(_ id: Int) {
-        guard let film = allFilms.first(where: { $0.id == id }) else { return }
-        Task {
-            guard await dataRepository.isConnected else {
-                await handle(NetworkError.noInternet)
-                return
-            }
-            router.openFilmDetail(id, title: film.title)
+    func perform(with action: FilmsListPresenterAction) {
+        switch action {
+        case .onLoad:
+            loadTask?.cancel()
+            loadTask = Task { await loadInitial() }
+        case .onScrollNearEnd:
+            Task { await loadNextPage() }
+        case .onPullToRefresh:
+            loadTask?.cancel()
+            loadTask = Task { await loadInitial(showLoader: false) }
+        case .onFilmSelect(let id):
+            selectFilm(id)
+        case .onSortSelect(let option):
+            currentSort = option
+            Task { await render() }
+        case .onSearchTextChange(let text):
+            searchTask?.cancel()
+            searchTask = Task { await search(text) }
         }
     }
 }
@@ -112,7 +102,7 @@ private extension FilmsListPresenter {
     func loadInitial(showLoader: Bool = true) async {
         if showLoader {
             await MainActor.run {
-                viewController?.render(FilmsListViewState(kind: .loading, animated: false))
+                viewController?.render(viewStateFactory.makeLoading())
             }
         }
         
@@ -145,7 +135,7 @@ private extension FilmsListPresenter {
             let newFilms = page.films.filter { !existingIds.contains($0.id) }
             allFilms += newFilms
             
-            currentPage = nextPage
+            currentPage = page.page
             await render(animated: false)
         } catch {
             guard !Task.isCancelled else { return }
@@ -160,15 +150,17 @@ private extension FilmsListPresenter {
         : allFilms
         let items = makeState(films: sorted(films), genres: genres)
         await MainActor.run {
-            viewController?.render(FilmsListViewState(kind: .content(items), animated: animated))
+            viewController?.render(viewStateFactory.makeContent(items, animated: animated))
         }
     }
     
     func handle(_ error: Error) async {
+        print("\(Constant.ErrorText.fetchFilms): \(error)")
         await MainActor.run {
-            print("\(Constant.ErrorText.fetchFilms): \(error)")
             if case NetworkError.noInternet = error {
-                viewController?.render(FilmsListViewState(kind: .error(error.localizedDescription), animated: false))
+                viewController?.render(viewStateFactory.makeError(error.localizedDescription))
+            } else {
+                viewController?.render(viewStateFactory.makeError(CommonText.errorMessage))
             }
         }
     }
@@ -194,13 +186,36 @@ private extension FilmsListPresenter {
         case .ratingAsc:
             return films.sorted { $0.rating < $1.rating }
         case .yearDesc:
-            return films.sorted { $0.date > $1.date }
+            return films.sorted {
+                Constant.dateFormatter.date(from: $0.date) ?? .distantPast >
+                Constant.dateFormatter.date(from: $1.date) ?? .distantPast
+            }
         case .yearAsc:
-            return films.sorted { $0.date < $1.date }
+            return films.sorted {
+                Constant.dateFormatter.date(from: $0.date) ?? .distantPast <
+                Constant.dateFormatter.date(from: $1.date) ?? .distantPast
+            }
+        }
+    }
+    
+    func selectFilm(_ id: Int) {
+        guard let film = allFilms.first(where: { $0.id == id }) else { return }
+        Task {
+            guard await dataRepository.isConnected else {
+                await handle(NetworkError.noInternet)
+                return
+            }
+            router.openFilmDetail(id, title: film.title)
         }
     }
     
     enum Constant {
+        static let dateFormatter: DateFormatter = {
+            let formatter = DateFormatter()
+            formatter.dateFormat = "yyyy-MM-dd"
+            return formatter
+        }()
+        
         enum Search {
             static let currentQuery = ""
             static let minSearchLength = 2

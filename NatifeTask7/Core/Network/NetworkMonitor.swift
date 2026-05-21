@@ -27,7 +27,15 @@ actor NetworkMonitor: NetworkMonitorProtocol {
         monitor.start(queue: .global())
     }
     
-    private func update(_ connected: Bool) {
+    deinit {
+        monitor.cancel()
+    }
+}
+
+// MARK: - Private Methods
+
+private extension NetworkMonitor {
+    func update(_ connected: Bool) {
         isConnected = connected
     }
 }

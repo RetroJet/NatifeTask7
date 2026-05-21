@@ -35,6 +35,23 @@
         }
       }
     },
+    "common_text_error_message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Something went wrong, please try again later"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Щось пішло не так, спробуйте пізніше"
+          }
+        }
+      }
+    },
     "common_text_ok" : {
       "extractionState" : "manual",
       "localizations" : {

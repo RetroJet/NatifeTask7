@@ -43,7 +43,7 @@ final class PosterViewController: BaseViewController<PosterPresenterProtocol> {
         button.layer.cornerRadius = 20
         button.layer.borderWidth = 0.5
         button.layer.borderColor = UIColor.black.cgColor
-        button.addTarget(self, action: #selector(handleClose), for: .touchUpInside)
+        button.addTarget(self, action: #selector(handleDismiss), for: .touchUpInside)
         return button
     }()
     
@@ -53,7 +53,7 @@ final class PosterViewController: BaseViewController<PosterPresenterProtocol> {
         super.viewDidLoad()
         setupView()
         setupLayout()
-        presenter.viewDidLoad()
+        presenter.perform(with: .onLoad)
     }
 }
 
@@ -104,19 +104,14 @@ private extension PosterViewController {
     }
     
     func setupGestures() {
-        let swipeDown = UISwipeGestureRecognizer(target: self, action: #selector(handleSwipeDown))
+        let swipeDown = UISwipeGestureRecognizer(target: self, action: #selector(handleDismiss))
         swipeDown.direction = .down
         view.addGestureRecognizer(swipeDown)
     }
     
     @objc
-    func handleSwipeDown() {
-        presenter.didSwipeDown()
-    }
-    
-    @objc
-    func handleClose() {
-        presenter.didTapClose()
+    func handleDismiss() {
+        presenter.perform(with: .onDismiss)
     }
     
     enum Constant {

@@ -92,7 +92,7 @@ final class FilmsListViewController: BaseViewController<FilmsListPresenterProtoc
         super.viewDidLoad()
         setupView()
         setupLayout()
-        presenter.viewDidLoad()
+        presenter.perform(with: .onLoad)
     }
     
     override func viewDidLayoutSubviews() {
@@ -128,14 +128,14 @@ extension FilmsListViewController: UICollectionViewDelegate {
     ) {
         let total = diffableDataSource.snapshot().numberOfItems
         if indexPath.item >= total - Constant.Layout.paginationThreshold {
-            presenter.didScrollNearEnd()
+            presenter.perform(with: .onScrollNearEnd)
         }
     }
     
     func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
         guard let item = diffableDataSource.itemIdentifier(for: indexPath),
               case .films(let filmItem) = item else { return }
-        presenter.didSelectFilm(filmItem.id)
+        presenter.perform(with: .onFilmSelect(filmItem.id))
     }
 }
 
@@ -143,7 +143,7 @@ extension FilmsListViewController: UICollectionViewDelegate {
 
 extension FilmsListViewController: UISearchBarDelegate {
     func searchBar(_ searchBar: UISearchBar, textDidChange searchText: String) {
-        presenter.didChangeSearchText(searchText)
+        presenter.perform(with: .onSearchTextChange(searchText))
     }
     
     func searchBarSearchButtonClicked(_ searchBar: UISearchBar) {
@@ -244,23 +244,17 @@ private extension FilmsListViewController {
                 title: option.title,
                 state: presenter.currentSort == option ? .on : .off
             ) { [weak self] _ in
-                self?.presenter.didSelectSort(option)
+                self?.presenter.perform(with: .onSortSelect(option))
                 self?.rightBarButton.menu = self?.makeSortMenu()
             }
         }
         return UIMenu(children: actions)
     }
     
-    func showError(_ message: String) {
-        let alert = UIAlertController(title: CommonTextError.error, message: message, preferredStyle: .alert)
-        alert.addAction(UIAlertAction(title: CommonText.ok, style: .default))
-        present(alert, animated: true)
-    }
-    
     @objc
     func handleRefresh() {
         Task {
-            await presenter.didPullToRefresh()
+            presenter.perform(with: .onPullToRefresh)
             refreshControl.endRefreshing()
         }
     }

@@ -9,8 +9,6 @@ import Foundation
 
 enum CommonText {
     static let ok = String(localized: "common_text_ok")
-}
-
-enum CommonTextError {
     static let error = String(localized: "common_text_error")
+    static let errorMessage = String(localized: "common_text_error_message")
 }

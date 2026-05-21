@@ -82,6 +82,7 @@ extension FilmsCacheRepository: FilmsCacheRepositoryProtocol {
         let request = NSFetchRequest<NSFetchRequestResult>(entityName: "FilmListEntity")
         let deleteRequest = NSBatchDeleteRequest(fetchRequest: request)
         _ = try? context.execute(deleteRequest)
+        context.reset()
     }
 }
 
@@ -92,5 +93,6 @@ private extension FilmsCacheRepository {
         let request = NSFetchRequest<NSFetchRequestResult>(entityName: "GenreEntity")
         let deleteRequest = NSBatchDeleteRequest(fetchRequest: request)
         _ = try? context.execute(deleteRequest)
+        context.reset()
     }
 }
