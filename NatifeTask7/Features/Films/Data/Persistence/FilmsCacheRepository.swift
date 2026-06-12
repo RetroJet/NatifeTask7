@@ -5,7 +5,7 @@
 //  Created by Nazar on 18.05.2026.
 //
 
-import CoreData
+import SwiftData
 
 protocol FilmsCacheRepositoryProtocol {
     func saveFilms(_ films: [FilmsPage.FilmsListInfo])
@@ -19,11 +19,11 @@ final class FilmsCacheRepository {
     
     // MARK: - Properties
     
-    private let context: NSManagedObjectContext
+    private let context: ModelContext
     
     // MARK: - Initialization
     
-    init(context: NSManagedObjectContext) {
+    init(context: ModelContext) {
         self.context = context
     }
 }
@@ -32,57 +32,58 @@ final class FilmsCacheRepository {
 
 extension FilmsCacheRepository: FilmsCacheRepositoryProtocol {
     func saveFilms(_ films: [FilmsPage.FilmsListInfo]) {
-        let existingIds = Set(fetchFilms().map(\.id))
-        for film in films where !existingIds.contains(film.id) {
-            let entity = FilmListEntity(context: context)
-            entity.id = Int32(film.id)
-            entity.title = film.title
-            entity.poster = film.poster
-            entity.rating = film.rating
-            entity.date = film.date
-            entity.genreIds = film.genreIds as NSArray
+        for film in films {
+            let entity = FilmListEntity(
+                id: film.id,
+                title: film.title,
+                poster: film.poster ?? "",
+                rating: film.rating,
+                date: film.date,
+                genreIds: film.genreIds
+            )
+            context.insert(entity)
         }
+        
         try? context.save()
     }
     
     func saveGenres(_ genres: [GenresInfo]) {
         clearGenres()
         for genre in genres {
-            let entity = GenreEntity(context: context)
-            entity.id = Int32(genre.id)
-            entity.name = genre.name
+            let entity = GenreEntity(
+                id: genre.id,
+                name: genre.name
+            )
+            context.insert(entity)
         }
         try? context.save()
     }
     
     func fetchFilms() -> [FilmsPage.FilmsListInfo] {
-        let request = FilmListEntity.fetchRequest()
-        guard let entities = try? context.fetch(request) else { return [] }
+        let descriptor = FetchDescriptor<FilmListEntity>()
+        guard let entities = try? context.fetch(descriptor) else { return [] }
         return entities.map {
             FilmsPage.FilmsListInfo(
-                id: Int($0.id),
+                id: $0.id,
                 poster: $0.poster,
-                title: $0.title ?? "",
-                genreIds: ($0.genreIds as? [Int]) ?? [],
+                title: $0.title,
+                genreIds: $0.genreIds,
                 rating: $0.rating,
-                date: $0.date ?? ""
+                date: $0.date
             )
         }
     }
     
     func fetchGenres() -> [GenresInfo] {
-        let request = GenreEntity.fetchRequest()
-        guard let entities = try? context.fetch(request) else { return [] }
+        let descriptor = FetchDescriptor<GenreEntity>()
+        guard let entities = try? context.fetch(descriptor) else { return [] }
         return entities.map {
-            GenresInfo(id: Int($0.id), name: $0.name ?? "")
+            GenresInfo(id: $0.id, name: $0.name)
         }
     }
     
     func clearFilms() {
-        let request = NSFetchRequest<NSFetchRequestResult>(entityName: "FilmListEntity")
-        let deleteRequest = NSBatchDeleteRequest(fetchRequest: request)
-        _ = try? context.execute(deleteRequest)
-        context.reset()
+        try? context.delete(model: FilmListEntity.self)
     }
 }
 
@@ -90,9 +91,6 @@ extension FilmsCacheRepository: FilmsCacheRepositoryProtocol {
 
 private extension FilmsCacheRepository {
     func clearGenres() {
-        let request = NSFetchRequest<NSFetchRequestResult>(entityName: "GenreEntity")
-        let deleteRequest = NSBatchDeleteRequest(fetchRequest: request)
-        _ = try? context.execute(deleteRequest)
-        context.reset()
+        try? context.delete(model: GenreEntity.self)
     }
 }
