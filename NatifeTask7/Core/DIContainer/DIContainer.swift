@@ -16,15 +16,15 @@ final class DIContainer {
     private let networkService: any NetworkServiceProtocol
     private let dataRepository: any FilmsDataRepositoryProtocol
     private let networkMonitor: any NetworkMonitorProtocol
-    private let coreData: any CoreDataStackProtocol
+    private let swiftData: any SwiftDataStackProtocol
     
     // MARK: - Initialization
     
     init() {
         self.networkMonitor = NetworkMonitor()
         self.networkService = NetworkService(networkMonitor: networkMonitor)
-        self.coreData = CoreDataStack()
-        let cacheRepository = FilmsCacheRepository(context: coreData.context)
+        self.swiftData = SwiftDataStack()
+        let cacheRepository = FilmsCacheRepository(context: swiftData.context)
         self.dataRepository = FilmsDataRepository(
             networkService: networkService,
             cacheRepository: cacheRepository,
