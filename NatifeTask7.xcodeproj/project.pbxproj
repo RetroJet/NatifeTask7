@@ -13,8 +13,19 @@
 		78D7FA3F2FA389F800AC289B /* Kingfisher in Frameworks */ = {isa = PBXBuildFile; productRef = 78D7FA3E2FA389F800AC289B /* Kingfisher */; };
 /* End PBXBuildFile section */
 
+/* Begin PBXContainerItemProxy section */
+		78BD1A8F2FDC44C400E7B6F2 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 787B88372F94281900F06825 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 787B883E2F94281900F06825;
+			remoteInfo = NatifeTask7;
+		};
+/* End PBXContainerItemProxy section */
+
 /* Begin PBXFileReference section */
 		787B883F2F94281900F06825 /* NatifeTask7.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = NatifeTask7.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		78BD1A8B2FDC44C400E7B6F2 /* NatifeTask7Tests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = NatifeTask7Tests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -36,6 +47,11 @@
 			path = NatifeTask7;
 			sourceTree = "<group>";
 		};
+		78BD1A8C2FDC44C400E7B6F2 /* NatifeTask7Tests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = NatifeTask7Tests;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -50,6 +66,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		78BD1A882FDC44C400E7B6F2 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -57,6 +80,7 @@
 			isa = PBXGroup;
 			children = (
 				787B88412F94281900F06825 /* NatifeTask7 */,
+				78BD1A8C2FDC44C400E7B6F2 /* NatifeTask7Tests */,
 				787B88402F94281900F06825 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -65,6 +89,7 @@
 			isa = PBXGroup;
 			children = (
 				787B883F2F94281900F06825 /* NatifeTask7.app */,
+				78BD1A8B2FDC44C400E7B6F2 /* NatifeTask7Tests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -99,6 +124,29 @@
 			productReference = 787B883F2F94281900F06825 /* NatifeTask7.app */;
 			productType = "com.apple.product-type.application";
 		};
+		78BD1A8A2FDC44C400E7B6F2 /* NatifeTask7Tests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 78BD1A932FDC44C400E7B6F2 /* Build configuration list for PBXNativeTarget "NatifeTask7Tests" */;
+			buildPhases = (
+				78BD1A872FDC44C400E7B6F2 /* Sources */,
+				78BD1A882FDC44C400E7B6F2 /* Frameworks */,
+				78BD1A892FDC44C400E7B6F2 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				78BD1A902FDC44C400E7B6F2 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				78BD1A8C2FDC44C400E7B6F2 /* NatifeTask7Tests */,
+			);
+			name = NatifeTask7Tests;
+			packageProductDependencies = (
+			);
+			productName = NatifeTask7Tests;
+			productReference = 78BD1A8B2FDC44C400E7B6F2 /* NatifeTask7Tests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -106,11 +154,15 @@
 			isa = PBXProject;
 			attributes = {
 				BuildIndependentTargetsInParallel = 1;
-				LastSwiftUpdateCheck = 2640;
+				LastSwiftUpdateCheck = 2650;
 				LastUpgradeCheck = 2650;
 				TargetAttributes = {
 					787B883E2F94281900F06825 = {
 						CreatedOnToolsVersion = 26.4;
+					};
+					78BD1A8A2FDC44C400E7B6F2 = {
+						CreatedOnToolsVersion = 26.5;
+						TestTargetID = 787B883E2F94281900F06825;
 					};
 				};
 			};
@@ -137,12 +189,20 @@
 			projectRoot = "";
 			targets = (
 				787B883E2F94281900F06825 /* NatifeTask7 */,
+				78BD1A8A2FDC44C400E7B6F2 /* NatifeTask7Tests */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
 		787B883D2F94281900F06825 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		78BD1A892FDC44C400E7B6F2 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -159,9 +219,21 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		78BD1A872FDC44C400E7B6F2 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
+		78BD1A902FDC44C400E7B6F2 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 787B883E2F94281900F06825 /* NatifeTask7 */;
+			targetProxy = 78BD1A8F2FDC44C400E7B6F2 /* PBXContainerItemProxy */;
+		};
 		78C0C9B12FB1E4CC007C9331 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			productRef = 78C0C9B02FB1E4CC007C9331 /* SwiftLintBuildToolPlugin */;
@@ -360,6 +432,56 @@
 			};
 			name = Release;
 		};
+		78BD1A912FDC44C400E7B6F2 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 79NZFM7X3P;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.4;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = Hitinov.NatifeTask7Tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = YES;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/NatifeTask7.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/NatifeTask7";
+			};
+			name = Debug;
+		};
+		78BD1A922FDC44C400E7B6F2 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 79NZFM7X3P;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.4;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = Hitinov.NatifeTask7Tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = YES;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/NatifeTask7.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/NatifeTask7";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -377,6 +499,15 @@
 			buildConfigurations = (
 				787B88532F94281B00F06825 /* Debug */,
 				787B88542F94281B00F06825 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		78BD1A932FDC44C400E7B6F2 /* Build configuration list for PBXNativeTarget "NatifeTask7Tests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				78BD1A912FDC44C400E7B6F2 /* Debug */,
+				78BD1A922FDC44C400E7B6F2 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
